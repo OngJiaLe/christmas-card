@@ -9,7 +9,30 @@ const open = () => {
   music.title = 'Padoru Padoru';
   music.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0';
   document.body.append(music);
+  if (!reduceMotion) setTimeout(typeMessage, 1600); // after card slides out
 };
+
+// Typewriter: hide every paragraph's text, then reveal it one character at a time.
+// The untyped rest stays in place but invisible, so the card doesn't resize while typing.
+const paras = [...document.querySelectorAll('.card p')].map(p => ({
+  p, tokens: p.innerHTML.trim().match(/<[^>]+>|&[^;]+;|./gs),
+}));
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const render = (p, tokens, i) =>
+  p.innerHTML = tokens.slice(0, i).join('') +
+    '<span style="visibility:hidden">' + tokens.slice(i).join('') + '</span>';
+if (!reduceMotion) for (const { p, tokens } of paras) render(p, tokens, 0);
+
+async function typeMessage() {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  for (const { p, tokens } of paras) {
+    for (let i = 1; i <= tokens.length; i++) {
+      render(p, tokens, i);
+      await wait(/[.,!?]/.test(tokens[i - 1]) ? 250 : 45);
+    }
+    await wait(400);
+  }
+}
 envelope.addEventListener('click', open);
 envelope.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && open());
 
@@ -47,4 +70,4 @@ function draw() {
 
 addEventListener('resize', resize);
 resize();
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) draw();
+if (!reduceMotion) draw();
