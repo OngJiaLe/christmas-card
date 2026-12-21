@@ -64,6 +64,8 @@ main { position: relative; display: grid; justify-items: center; gap: 2rem; }
   z-index: 2;
   left: 5%; right: 5%; top: 5%;
   min-height: 90%;
+  /* clip the letter to the envelope's size while it's inside */
+  clip-path: inset(0 0 calc(100% - var(--w) * 0.585) 0);
   padding: 1.5rem 1.5rem 2rem;
   background: #fdf8ef;
   border-radius: 4px;
@@ -99,7 +101,13 @@ main { position: relative; display: grid; justify-items: center; gap: 2rem; }
 .open { cursor: default; transform: translateY(40%); }
 .open .flap { transform: rotateX(180deg); z-index: 1; }
 .open .seal { opacity: 0; }
-.open .card { transform: translateY(-70%); z-index: 6; transition: transform 1s ease .6s, z-index 0s 1.6s; }
+.open .card {
+  /* slide up by a fixed amount, then unclip so the full letter shows on top */
+  transform: translateY(calc(var(--w) * -0.6));
+  z-index: 6;
+  clip-path: inset(0);
+  transition: transform 1s ease .6s, z-index 0s 1.6s, clip-path .6s ease 1.6s;
+}
 .open + .hint { visibility: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
