@@ -1,5 +1,15 @@
 const envelope = document.getElementById('envelope');
-const open = () => envelope.classList.add('open');
+const open = () => {
+  if (envelope.classList.contains('open')) return;
+  envelope.classList.add('open');
+  // Padoru Padoru, looped. Created on click so the browser allows sound.
+  const music = document.createElement('iframe');
+  music.src = 'https://www.youtube.com/embed/jHiqxwozicE?autoplay=1&loop=1&playlist=jHiqxwozicE';
+  music.allow = 'autoplay';
+  music.title = 'Padoru Padoru';
+  music.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0';
+  document.body.append(music);
+};
 envelope.addEventListener('click', open);
 envelope.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && open());
 
